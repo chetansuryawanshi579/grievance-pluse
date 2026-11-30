@@ -10,4 +10,4 @@ torch==2.11.0+cpu
 SQLAlchemy==2.0.44
 psycopg[binary]==3.2.12
 pytest==8.4.2
-plotly
+
