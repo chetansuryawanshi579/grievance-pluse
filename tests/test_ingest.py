@@ -37,6 +37,18 @@ def test_invalid_rows_are_reported_and_not_accepted():
     assert "complaint_text" in errors.iloc[0]["error"]
 
 
+def test_non_finite_numeric_values_are_rejected():
+    source = pd.DataFrame([
+        {"case_id": "PILOT-01", "submitted_at": "2026-11-01", "complaint_text": "test", "service_volume": "inf"},
+        {"case_id": "PILOT-02", "submitted_at": "2026-11-01", "complaint_text": "test", "feedback_rating": "nan"},
+    ])
+    rows, errors = validate_dataframe(source)
+    assert rows == []
+    assert len(errors) == 2
+    assert "service_volume must be a finite non-negative number" in errors.iloc[0]["error"]
+    assert "feedback_rating must be a finite number" in errors.iloc[1]["error"]
+
+
 def test_display_redaction_covers_email_phone_and_url():
     result = redact_for_display("Email a@b.com phone 9876543210 https://example.com/case")
     assert "a@b.com" not in result

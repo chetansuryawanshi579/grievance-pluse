@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import math
 import re
 import uuid
 from datetime import datetime
@@ -87,25 +88,21 @@ def validate_dataframe(frame: pd.DataFrame, existing_case_ids: set[str] | None =
             if column in {"days_open", "service_standard_days"} and value is not None:
                 try:
                     number = float(value)
-                    if number < 0 or not number.is_integer():
+                    if not math.isfinite(number) or number < 0 or not number.is_integer():
                         raise ValueError
                     value = int(number)
                 except (ValueError, TypeError):
                     row_errors.append(f"{column} must be a non-negative whole number")
                     value = None
-            elif column == "service_volume" and value is not None:
+            elif column in {"service_volume", "feedback_rating"} and value is not None:
                 try:
-                    value = float(value)
-                    if value < 0:
+                    number = float(value)
+                    if not math.isfinite(number) or (column == "service_volume" and number < 0):
                         raise ValueError
+                    value = number
                 except (ValueError, TypeError):
-                    row_errors.append("service_volume must be a non-negative number")
-                    value = None
-            elif column == "feedback_rating" and value is not None:
-                try:
-                    value = float(value)
-                except (ValueError, TypeError):
-                    row_errors.append("feedback_rating must be numeric")
+                    requirement = "a finite non-negative number" if column == "service_volume" else "a finite number"
+                    row_errors.append(f"{column} must be {requirement}")
                     value = None
             elif column in {"reopened", "appealed"} and value is not None:
                 normalized_bool = str(value).strip().lower()
